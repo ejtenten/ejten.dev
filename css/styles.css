@@ -80,6 +80,7 @@ body {
   background: conic-gradient(#0004 25%, transparent 0 50%, #0004 0 75%, transparent 0) 0 0 / 4px 4px;
 }
 
+:root[data-discord-cached-online] .intro__visual:not([data-art-theme]) .intro__art img,
 .intro__visual[data-art-theme="online"] .intro__art img {
   filter: brightness(.76) grayscale(0);
 }
@@ -109,11 +110,17 @@ body {
 .presence__spotify-clip {
   min-block-size: 0;
   overflow: clip;
-  overflow-clip-margin: 4px;
+  overflow-clip-margin: 14px;
 }
 
 #spotify-card {
+  --corner-star-color: #ff55ce;
+
   margin-block-end: .625rem;
+}
+
+#discord-card {
+  --corner-star-color: #71d5ff;
 }
 
 :is(#spotify-song, #spotify-artist, #spotify-time) {
@@ -126,6 +133,7 @@ body {
 }
 
 .presence-card {
+  position: relative;
   display: grid;
   gap: .625rem;
   min-inline-size: 0;
@@ -141,6 +149,33 @@ body {
   line-height: 1.3;
   text-decoration: none;
   transition: border-color 180ms ease;
+}
+
+.presence-card::after,
+.project__preview::after {
+  --corner-star-outline: color-mix(in srgb, currentColor 45%, transparent);
+
+  position: absolute;
+  inset-block-start: -13px;
+  inset-inline-end: -13px;
+  inline-size: 30px;
+  block-size: 30px;
+  background:
+    linear-gradient(#fff9 0 0) center / 6px 6px no-repeat,
+    linear-gradient(currentColor 0 0) center / 18px 6px no-repeat,
+    linear-gradient(currentColor 0 0) center / 6px 18px no-repeat,
+    linear-gradient(var(--corner-star-outline) 0 0) center / 100% 6px no-repeat,
+    linear-gradient(var(--corner-star-outline) 0 0) center / 18px 18px no-repeat,
+    linear-gradient(var(--corner-star-outline) 0 0) center / 6px 100% no-repeat;
+  color: var(--corner-star-color);
+  pointer-events: none;
+  content: "";
+}
+
+.presence-card::after {
+  /* Account for the card's 1px border. */
+  inset-block-start: -14px;
+  inset-inline-end: -14px;
 }
 
 .presence-card:is(:hover, :focus-visible) {
@@ -545,6 +580,8 @@ body {
 }
 
 .project__preview {
+  --corner-star-color: #ffd65c;
+
   position: relative;
   isolation: isolate;
   margin-block-start: 1rem;
@@ -556,7 +593,7 @@ body {
   inset: 0;
   z-index: -1;
   background: #eee;
-  /* Step each corner without clipping the sparkle. */
+  /* Give the frame stepped corners. */
   clip-path: polygon(
     8px 0, calc(100% - 8px) 0,
     calc(100% - 8px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px,
@@ -569,17 +606,6 @@ body {
     2px calc(100% - 4px), 2px calc(100% - 8px), 0 calc(100% - 8px),
     0 8px, 2px 8px, 2px 4px, 4px 4px, 4px 2px, 8px 2px
   );
-  content: "";
-}
-
-.project__preview::after {
-  position: absolute;
-  inset-block-start: -.875rem;
-  inset-inline-end: -.875rem;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: url("../images/sparkles.svg") center / contain no-repeat;
-  pointer-events: none;
   content: "";
 }
 

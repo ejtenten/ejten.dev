@@ -1,4 +1,4 @@
-const STAR_COUNT = 76;
+const STAR_COUNT = 82;
 const CROSS_INTERVAL = 13;
 const STAR_COLORS = ['#8b95be', '#769caa', '#ac957e', '#a4839e'];
 const CYCLE_SCALE = 0.8992 / 1.21;
