@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Bartosz</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="./js/starfield.js" defer></script>
+  <script src="./js/local-status.js" defer></script>
+  <script src="./js/project-preview.js" defer></script>
+  <script src="./js/presence.js" defer></script>
+  <script src="./js/time-background.js" defer></script>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+  <main class="intro">
+    <div class="intro__visual">
+      <div class="intro__art">
+        <img src="./images/backgrounds/4.png" alt="" width="2304" height="1296" fetchpriority="high">
+      </div>
+      <section class="presence" aria-labelledby="activity-title">
+        <h2 class="presence__heading" id="activity-title">Activity</h2>
+        <div class="presence__spotify">
+          <div class="presence__spotify-clip">
+            <a class="presence-card" id="spotify-card" target="_blank" rel="noopener" inert>
+              <span class="presence-card__body">
+                <span class="presence-card__media presence-card__cover" aria-hidden="true"></span>
+                <span class="presence-card__details">
+                  <strong id="spotify-song"></strong>
+                  <span id="spotify-artist"></span>
+                  <span class="presence-card__track">
+                    <progress id="spotify-progress" aria-label="Playback progress"></progress>
+                    <span class="presence-card__fill" aria-hidden="true"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="presence-card__footer">
+                <span>spotify</span>
+                <span class="presence-card__time" id="spotify-time"></span>
+              </span>
+            </a>
+          </div>
+        </div>
+        <a class="presence-card" id="discord-card" href="https://discord.com/users/773984190035132447"
+          target="_blank" rel="noopener">
+          <span class="presence-card__body">
+            <span class="presence-card__media presence-card__avatar" aria-hidden="true">
+              <img src="https://cdn.discordapp.com/embed/avatars/3.png" alt="" width="56" height="56">
+            </span>
+            <span class="presence-card__details">
+              <strong id="discord-name">ejten</strong>
+              <span id="discord-custom-status" hidden></span>
+            </span>
+          </span>
+          <span class="presence-card__footer">
+            <span>discord</span>
+            <span id="discord-presence">status unavailable</span>
+          </span>
+        </a>
+      </section>
+    </div>
+
+    <div class="intro__content">
+      <section class="bio" aria-labelledby="bio-title">
+        <header class="bio__header">
+          <h1 id="bio-title">Hello, I'm <strong>Bartosz</strong></h1>
+          <div class="local-status">
+            <div class="local-status__line">
+              <time class="local-status__number" id="local-time">
+                <span class="local-status__spoken" id="local-time-text">Time unavailable</span>
+                <span class="local-status__digits" id="local-time-digits" aria-hidden="true">––:––</span>
+              </time>
+              <span>in Poland</span>
+            </div>
+            <div class="local-status__line" id="local-weather">
+              <a class="local-status__conditions" href="https://open-meteo.com/en/licence" target="_blank" rel="noopener"
+                title="Weather for Wrocław by Open-Meteo, temperature rounded to the nearest degree">
+                <span class="local-status__icon" id="local-weather-icon" aria-hidden="true" hidden></span>
+                <span id="local-weather-text">Loading weather</span>
+              </a>
+              <span class="local-status__number">
+                <span class="local-status__spoken" id="local-temperature-text">Temperature unavailable</span>
+                <span class="local-status__digits" id="local-temperature-digits" aria-hidden="true">—</span>
+                <span aria-hidden="true">°C</span>
+              </span>
+            </div>
+          </div>
+        </header>
+        <p>
+          I'm a 20-year-old from Poland, currently studying at the University of Wrocław.
+          I enjoy creating software that’s <strong>actually fun</strong>.
+        </p>
+        <p>
+          Not everything has to be complicated. First, <strong>make it work</strong>.
+          Then, <strong>make it look good</strong>. That’s it.
+        </p>
+        <p>Outside of that? I play games and explore whatever catches my eye. Kinda busy all the time.</p>
+        <p>
+          Find me on <a href="https://discord.com/users/773984190035132447" target="_blank" rel="noopener">Discord</a>,
+          <a href="https://github.com/ejtenten" target="_blank" rel="noopener">GitHub</a>,
+          or email me at <a href="mailto:contact@ejten.dev" target="_blank" rel="noopener">contact@ejten.dev</a>.
+        </p>
+      </section>
+
+      <section class="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        <a class="project" href="https://upobot.xyz/" target="_blank" rel="noopener">
+          <img class="project__icon" src="./images/discord-mark.svg" alt="" width="64" height="48">
+          <div>
+            <div class="project__heading">
+              <h3>Upo Bot</h3>
+              <span>Discord Application</span>
+            </div>
+            <p>Make GIFs, send random cats, and look up Discord profiles.</p>
+            <div class="project__preview" aria-hidden="true">
+              <img src="./images/upo-bot-preview.svg" alt="" width="960" height="560">
+              <div class="project__caption">
+                <span>upobot.xyz</span>
+                <span>↗</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <footer class="intro__footer">thanks for stopping by! <span aria-hidden="true">✧</span></footer>
+    </div>
+  </main>
+</body>
+</html>
