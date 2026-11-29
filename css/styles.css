@@ -580,7 +580,7 @@ body {
 }
 
 .project__preview {
-  --corner-star-color: #ffd65c;
+  --corner-star-color: #69e89b;
 
   position: relative;
   isolation: isolate;
@@ -592,7 +592,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #eee;
+  background: radial-gradient(circle at calc(100% - 2px) 2px, #242824 5px, #677168 18px, #eee 36px);
   /* Give the frame stepped corners. */
   clip-path: polygon(
     8px 0, calc(100% - 8px) 0,

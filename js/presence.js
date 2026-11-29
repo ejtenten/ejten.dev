@@ -4,6 +4,7 @@
   const projects = document.querySelector('.projects');
   const desktopLayout = matchMedia('(min-width: 48rem)');
   const discordRefreshMs = 15_000;
+  const lanyard = createLanyardClient(discordCardView.userId);
   const updateSpotify = createSpotifyCard(setPlaybackPalette);
   let lastDiscord = discordCardView.initial;
   let discordExpiryTimer;
@@ -20,51 +21,6 @@
     if (isDesktop) visual.append(activity);
     else projects.before(activity);
     focused?.focus({ preventScroll: true });
-  }
-
-  function subscribeToPresence(onPresence) {
-    const { userId } = discordCardView;
-    let retryDelay = 1000;
-
-    function connect() {
-      const socket = new WebSocket('wss://api.lanyard.rest/socket');
-      const handshakeTimeout = setTimeout(() => socket.close(), 10_000);
-      let heartbeat;
-
-      socket.addEventListener('message', ({ data }) => {
-        let message;
-        try {
-          message = JSON.parse(data);
-        } catch {
-          return;
-        }
-
-        if (message?.op === 1 && Number.isFinite(message.d?.heartbeat_interval) &&
-            message.d.heartbeat_interval > 0 && heartbeat === undefined) {
-          socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
-          heartbeat = setInterval(() => {
-            if (socket.readyState === WebSocket.OPEN) socket.send('{"op":3}');
-          }, message.d.heartbeat_interval);
-        }
-
-        if (message?.op === 0 && ['INIT_STATE', 'PRESENCE_UPDATE'].includes(message.t) &&
-            message.d?.discord_user?.id === userId) {
-          clearTimeout(handshakeTimeout);
-          retryDelay = 1000;
-          onPresence(message.d);
-        }
-      });
-
-      socket.addEventListener('close', () => {
-        clearTimeout(handshakeTimeout);
-        clearInterval(heartbeat);
-        onPresence(null);
-        setTimeout(connect, retryDelay);
-        retryDelay = Math.min(retryDelay * 2, 30_000);
-      });
-    }
-
-    connect();
   }
 
   function renderArt() {
@@ -110,18 +66,11 @@
     if (discordRefreshPending) return;
     discordRefreshPending = true;
     const socketUpdates = discordSocketUpdates;
-    const { userId } = discordCardView;
     try {
-      const response = await fetch(`https://api.lanyard.rest/v1/users/${userId}`, {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) return;
-
-      const { data } = await response.json();
+      const presence = await lanyard.fetchPresence();
       // A response started before a live update may contain an older snapshot.
-      if (socketUpdates !== discordSocketUpdates || data?.discord_user?.id !== userId) return;
-      const snapshot = discordCardView.fromPresence(data);
+      if (!presence || socketUpdates !== discordSocketUpdates) return;
+      const snapshot = discordCardView.fromPresence(presence);
       if (!snapshot) return;
 
       updateDiscord(snapshot);
@@ -156,6 +105,6 @@
   renderArt();
   delete document.documentElement.dataset.discordCachedOnline;
   scheduleDiscordExpiry();
-  subscribeToPresence(renderPresence);
+  lanyard.subscribe(renderPresence);
   setInterval(refreshDiscord, discordRefreshMs);
 })();
