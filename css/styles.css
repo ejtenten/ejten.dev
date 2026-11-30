@@ -9,6 +9,7 @@
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
   isolation: isolate;
   background: #08080b;
   color: #aaa;
@@ -324,7 +325,6 @@ body {
 
 .intro__content {
   --emphasis-color: #eee;
-  --page-gutter: 2rem;
 
   display: flex;
   flex: 1;
@@ -332,7 +332,7 @@ body {
   width: calc(100% - 2.5rem);
   max-width: 45rem;
   margin-inline: auto;
-  padding-block: var(--page-gutter);
+  padding-block: 2rem;
   font-size: clamp(1rem, 4vw, 1.25rem);
   line-height: 1.6;
 }
@@ -458,8 +458,13 @@ body {
 
 @media (min-width: 48rem) {
   .intro {
+    --intro-scale: 1;
+
     display: grid;
     grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    /* Allow for fractional-pixel rounding when the layout is scaled. */
+    min-height: calc((100svh - 1px) / var(--intro-scale));
+    zoom: var(--intro-scale);
   }
 
   .intro__visual {
@@ -480,9 +485,10 @@ body {
   }
 
   .intro__content {
-    --page-gutter: clamp(3rem, 7vh, 6rem);
+    --page-gutter: clamp(3rem, 7svh, 6rem);
 
     width: calc(100% - clamp(3.5rem, 10vw, 12rem));
+    padding-block: calc(min(var(--page-gutter), 14svh) / var(--intro-scale)) var(--page-gutter);
     font-size: clamp(1rem, .9rem + .4vw, 1.25rem);
   }
 
@@ -634,6 +640,47 @@ body {
   font-size: .875rem;
 }
 
+@media (min-width: 48rem) and (max-height: 54rem) {
+  .intro__content {
+    width: calc(100% - clamp(2rem, 6vw, 6rem));
+    padding-block-end: clamp(1rem, 3svh, 1.5rem);
+    font-size: clamp(1rem, 2.5svh, 1.2rem);
+    line-height: 1.45;
+  }
+
+  .bio__header {
+    margin-block-end: clamp(1.25rem, 4svh, 2.25rem);
+  }
+
+  .bio p + p {
+    margin-block-start: .7em;
+  }
+
+  .projects {
+    margin-block-start: clamp(1.25rem, 4svh, 2.25rem);
+  }
+
+  .intro__footer {
+    padding-block-start: clamp(1rem, 3svh, 1.625rem);
+  }
+}
+
+@media (min-width: 48rem) and (hover: none) {
+  .project__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 30%);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: .875rem;
+  }
+
+  .project__preview {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-block-start: 0;
+  }
+}
+
 @media (min-width: 48rem) and (hover: hover) {
   .project {
     isolation: isolate;
@@ -665,9 +712,11 @@ body {
     z-index: 1;
     inset: 0 auto auto 0;
     box-sizing: border-box;
-    width: min(24rem, var(--preview-width, 36vw));
+    width: min(24rem, calc(var(--preview-width, 36vw) / var(--intro-scale)));
     margin: 0;
-    translate: var(--preview-position, 0px 0px);
+    translate:
+      calc(var(--preview-x, 0px) / var(--intro-scale))
+      calc(var(--preview-y, 0px) / var(--intro-scale));
     rotate: var(--preview-tilt, -2deg);
     scale: .94;
     opacity: 0;

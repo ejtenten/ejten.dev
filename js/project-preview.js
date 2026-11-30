@@ -20,7 +20,8 @@
 
   function paintPreview() {
     const tilt = -2 + clamp(velocityX / 155, -5, 5);
-    preview.style.setProperty('--preview-position', `${position.x}px ${position.y}px`);
+    preview.style.setProperty('--preview-x', `${position.x}px`);
+    preview.style.setProperty('--preview-y', `${position.y}px`);
     preview.style.setProperty('--preview-tilt', `${tilt}deg`);
   }
 
@@ -68,7 +69,9 @@
   function positionPreview(animate = false) {
     const row = project.getBoundingClientRect();
     preview.style.setProperty('--preview-width', `${row.width * .7}px`);
-    const { offsetWidth: width, offsetHeight: height } = preview;
+    const scale = Number(getComputedStyle(preview).getPropertyValue('--intro-scale'));
+    const width = preview.offsetWidth * scale;
+    const height = preview.offsetHeight * scale;
     const { clientWidth, clientHeight } = document.documentElement;
     const defaultTop = row.top + 24;
     const roomBelow = clientHeight - defaultTop;
