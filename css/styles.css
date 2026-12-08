@@ -124,6 +124,18 @@ body {
   --corner-star-color: #71d5ff;
 }
 
+#discord-name {
+  font-size: calc(1em + .0625rem);
+}
+
+#discord-custom-status {
+  font-size: 1rem;
+}
+
+#discord-presence {
+  font-size: .8125rem;
+}
+
 :is(#spotify-song, #spotify-artist, #spotify-time) {
   transition: opacity 280ms ease;
 }
