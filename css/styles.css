@@ -606,6 +606,10 @@ body {
   padding: .375rem;
 }
 
+.project__preview--cordplus {
+  --corner-star-color: #ff9a42;
+}
+
 .project__preview::before {
   position: absolute;
   inset: 0;
@@ -740,7 +744,16 @@ body {
       visibility 0s linear 145ms;
   }
 
-  .project:is(:hover, :focus-visible):not([data-preview-dismissed]) .project__preview {
+  .project[data-preview-active] {
+    z-index: 1;
+  }
+
+  /* Skip the outgoing fade when another project opens. */
+  .projects:has([data-preview-active]) .project:not([data-preview-active]) .project__preview {
+    transition: none;
+  }
+
+  .project[data-preview-active] .project__preview {
     scale: 1;
     opacity: 1;
     visibility: visible;

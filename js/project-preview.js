@@ -1,11 +1,14 @@
 (() => {
-  const project = document.querySelector('.project');
-  const preview = project.querySelector('.project__preview');
+  const projects = [...document.querySelectorAll('.project:has(.project__preview)')];
+  if (!projects.length) return;
+
   const desktop = matchMedia('(min-width: 48rem) and (hover: hover)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const viewportMargin = 28;
   const stiffness = 100;
   const damping = 12;
+  let project;
+  let preview;
   let pointer;
   let target;
   let position;
@@ -73,15 +76,14 @@
     const width = preview.offsetWidth * scale;
     const height = preview.offsetHeight * scale;
     const { clientWidth, clientHeight } = document.documentElement;
-    const defaultTop = row.top + 24;
-    const roomBelow = clientHeight - defaultTop;
-    const placeAbove = height + viewportMargin > roomBelow && row.top > roomBelow;
+    const placeAbove = row.top > clientHeight - row.bottom;
     const cursor = reducedMotion.matches ? null : pointer;
 
+    // Keep the entire row readable while following the cursor.
     const left = cursor ? cursor.x + 18 : row.right - width - 12;
-    const top = cursor
-      ? cursor.y + (placeAbove ? -height - 16 : 14)
-      : defaultTop - (placeAbove ? height : 0);
+    const top = placeAbove
+      ? row.top - height - 16 - (cursor ? (row.bottom - cursor.y) / 2 : 0)
+      : row.bottom + 16 + (cursor ? (cursor.y - row.top) / 2 : 0);
     const maxX = clientWidth - width - viewportMargin;
     const maxY = clientHeight - height - viewportMargin;
     target = {
@@ -99,28 +101,34 @@
     settlePreview();
   }
 
-  function previewIsActive() {
-    return desktop.matches
-      && project.matches(':hover, :focus-visible')
-      && !project.hasAttribute('data-preview-dismissed');
+  function hidePreview() {
+    if (!project) return;
+    stopGlide();
+    project.removeAttribute('data-preview-active');
+    project = null;
+    preview = null;
+    pointer = null;
   }
 
   function updatePlacement() {
-    if (previewIsActive()) positionPreview();
+    if (project && desktop.matches) positionPreview();
   }
 
-  function revealPreview(event) {
+  function revealPreview(row, cursor = null) {
     if (!desktop.matches) return;
 
-    project.removeAttribute('data-preview-dismissed');
-    pointer = event.type === 'pointerenter' && event.pointerType === 'mouse'
-      ? { x: event.clientX, y: event.clientY }
-      : null;
+    if (row !== project) {
+      hidePreview();
+      project = row;
+      preview = row.querySelector('.project__preview');
+      project.setAttribute('data-preview-active', '');
+    }
+    pointer = cursor;
     positionPreview();
   }
 
   function followPointer(event) {
-    if (event.pointerType !== 'mouse' || reducedMotion.matches || !previewIsActive()) return;
+    if (event.currentTarget !== project || event.pointerType !== 'mouse' || reducedMotion.matches) return;
 
     const { clientX: x, clientY: y } = event;
     if (pointer?.x === x && pointer.y === y) return;
@@ -129,24 +137,34 @@
     positionPreview(true);
   }
 
-  project.addEventListener('pointerenter', revealPreview);
-  project.addEventListener('pointermove', followPointer);
-  project.addEventListener('pointerleave', () => {
-    pointer = null;
-    updatePlacement();
+  projects.forEach((row) => {
+    row.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') revealPreview(row, { x: event.clientX, y: event.clientY });
+    });
+    row.addEventListener('pointermove', followPointer);
+    row.addEventListener('pointerleave', () => {
+      if (row !== project) return;
+      if (row.matches(':focus-visible')) revealPreview(row);
+      else hidePreview();
+    });
+    row.addEventListener('focus', () => {
+      if (row.matches(':focus-visible')) revealPreview(row);
+    });
+    row.addEventListener('blur', () => {
+      if (row === project && !row.matches(':hover')) hidePreview();
+    });
   });
-  project.addEventListener('focus', (event) => {
-    if (project.matches(':focus-visible')) revealPreview(event);
-  });
+
   window.addEventListener('resize', updatePlacement);
   window.addEventListener('scroll', updatePlacement, { passive: true });
-  desktop.addEventListener('change', updatePlacement);
+  desktop.addEventListener('change', () => {
+    if (!desktop.matches) return hidePreview();
+    const row = projects.find((item) => item.matches(':hover, :focus-visible'));
+    if (row) revealPreview(row);
+  });
   reducedMotion.addEventListener('change', updatePlacement);
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && previewIsActive()) {
-      stopGlide();
-      project.setAttribute('data-preview-dismissed', '');
-    }
+    if (event.key === 'Escape') hidePreview();
   });
 })();
