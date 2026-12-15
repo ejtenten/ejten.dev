@@ -361,6 +361,7 @@ body {
 .bio h1 {
   margin: 0;
   font: 400 clamp(1.375rem, 6.8vw, 2.0625rem) / 1.15 var(--pixel-font);
+  text-wrap: balance;
 }
 
 .bio h1 strong {
@@ -406,8 +407,9 @@ body {
   display: grid;
   justify-items: start;
   gap: .1875rem;
-  inline-size: 11.75rem;
+  inline-size: max-content;
   max-inline-size: 100%;
+  min-inline-size: min(11.75rem, 100%);
   font-size: .875rem;
   line-height: 1.4;
 }
@@ -419,10 +421,16 @@ body {
   gap: .375rem;
 }
 
+.local-status__line {
+  flex-wrap: wrap;
+  row-gap: .125rem;
+}
+
 .local-status__number {
   --digit-height: 1.3em;
 
   display: inline-flex;
+  flex: none;
   color: var(--emphasis-color);
   font: 400 1rem / var(--digit-height) var(--pixel-font);
 }
@@ -444,6 +452,7 @@ body {
 
 .bio .local-status__conditions {
   color: inherit;
+  overflow-wrap: normal;
   text-decoration-color: transparent;
 }
 
@@ -499,7 +508,7 @@ body {
   .intro__content {
     --page-gutter: clamp(3rem, 7svh, 6rem);
 
-    width: calc(100% - clamp(3.5rem, 10vw, 12rem));
+    width: calc(100% - clamp(2rem, 7vw, 12rem));
     padding-block: calc(min(var(--page-gutter), 14svh) / var(--intro-scale)) var(--page-gutter);
     font-size: clamp(1rem, .9rem + .4vw, 1.25rem);
   }
@@ -595,6 +604,11 @@ body {
 
 .project p {
   margin: .25rem 0 0;
+}
+
+.project__heading span,
+.project p {
+  text-wrap: pretty;
 }
 
 .project__preview {

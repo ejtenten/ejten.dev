@@ -76,19 +76,19 @@
     const width = preview.offsetWidth * scale;
     const height = preview.offsetHeight * scale;
     const { clientWidth, clientHeight } = document.documentElement;
-    const placeAbove = row.top > clientHeight - row.bottom;
     const cursor = reducedMotion.matches ? null : pointer;
 
-    // Keep the entire row readable while following the cursor.
     const left = cursor ? cursor.x + 18 : row.right - width - 12;
-    const top = placeAbove
-      ? row.top - height - 16 - (cursor ? (row.bottom - cursor.y) / 2 : 0)
-      : row.bottom + 16 + (cursor ? (cursor.y - row.top) / 2 : 0);
+    const below = cursor ? cursor.y + 14 : row.bottom + 16;
+    const above = cursor ? cursor.y - 16 : row.top - 16;
     const maxX = clientWidth - width - viewportMargin;
     const maxY = clientHeight - height - viewportMargin;
+    const placeAbove = cursor
+      ? below > maxY && above > clientHeight - below
+      : row.top > clientHeight - row.bottom;
     target = {
       x: clamp(left, viewportMargin, maxX),
-      y: clamp(top, viewportMargin, maxY),
+      y: clamp(placeAbove ? above - height : below, viewportMargin, maxY),
       maxX,
       maxY,
     };
